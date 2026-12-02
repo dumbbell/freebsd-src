@@ -31,11 +31,15 @@
 #include <linux/kernel.h>
 #include <linux/device.h>
 
+struct mfd_cell;
+
 struct platform_device {
 	const char			*name;
 	int				id;
 	bool				id_auto;
 	struct device			dev;
+
+	struct mfd_cell			*mfd_cell;
 };
 
 struct platform_driver {
