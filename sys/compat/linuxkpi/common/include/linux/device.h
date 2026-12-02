@@ -48,6 +48,7 @@
 #include <linux/overflow.h>
 #include <linux/ratelimit.h>	/* via linux/dev_printk.h */
 #include <linux/fwnode.h>
+#include <linux/device/bus.h>
 #include <linux/device/devres.h>
 #include <asm/atomic.h>
 
@@ -619,6 +620,12 @@ device_iommu_mapped(struct device *dev __unused)
 {
 	return (false);
 }
+
+int linuxkpi_device_for_each_child(struct device *parent, void *data,
+    device_iter_t fn);
+#define	device_for_each_child(parent, data, fn)	\
+	linuxkpi_device_for_each_child((parent), (data), (fn))
+
 
 #define	dev_pm_set_driver_flags(dev, flags) do { \
 } while (0)
