@@ -89,18 +89,14 @@ struct attribute_group {
 	.attr = { .name = __stringify(_name), .mode = _mode },		\
 	.read = _read, .write  = _write, .size = _size,			\
 }
-#define	__BIN_ATTR_RO(_name, _size) {					\
-	.attr = { .name = __stringify(_name), .mode = 0444 },		\
-	.read = _name##_read, .size = _size,				\
-}
-#define	__BIN_ATTR_WO(_name, _size) {					\
-	.attr = { .name = __stringify(_name), .mode = 0200 },		\
-	.write = _name##_write, .size = _size,				\
-}
-#define	__BIN_ATTR_WR(_name, _size) {					\
-	.attr = { .name = __stringify(_name), .mode = 0644 },		\
-	.read = _name##_read, .write = _name##_write, .size = _size,	\
-}
+#define	__BIN_ATTR_RO(_name, _size)					\
+	__BIN_ATTR(_name, 0444, _name##_read, NULL, _size)
+
+#define	__BIN_ATTR_WO(_name, _size)					\
+	__BIN_ATTR(_name, 0200, NULL, _name##_write, _size)
+
+#define	__BIN_ATTR_WR(_name, _size)					\
+	__BIN_ATTR(_name, 0644, _name##_read, _name##_write, _size)
 
 #define	BIN_ATTR(_name, _mode, _read, _write, _size) \
 struct bin_attribute bin_attr_##_name = \
