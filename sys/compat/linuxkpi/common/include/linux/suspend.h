@@ -51,4 +51,10 @@ unregister_pm_notifier(struct notifier_block *nb)
 	return (0);
 }
 
+static inline bool
+pm_hibernate_is_recovering(void)
+{
+	return (false);
+}
+
 #endif	/* _LINUXKPI_LINUX_SUSPEND_H_ */
