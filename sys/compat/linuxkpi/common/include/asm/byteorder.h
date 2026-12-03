@@ -33,6 +33,8 @@
 #include <sys/endian.h>
 #include <asm/types.h>
 
+#include <linux/swab.h>
+
 #if BYTE_ORDER == LITTLE_ENDIAN
 #define	__LITTLE_ENDIAN
 #else
