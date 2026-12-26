@@ -58,6 +58,7 @@ struct poll_table_struct;
 struct files_struct;
 struct pfs_node;
 struct linux_cdev;
+struct iov_iter;
 
 #define	inode	vnode
 #define	i_cdev	v_rdev
@@ -141,6 +142,7 @@ struct file_operations {
 	fop_flags_t fop_flags; /* Unused on FreeBSD. */
 	ssize_t (*read)(struct linux_file *, char __user *, size_t, off_t *);
 	ssize_t (*write)(struct linux_file *, const char __user *, size_t, off_t *);
+	ssize_t (*write_iter)(struct kiocb *, struct iov_iter *);
 	unsigned int (*poll) (struct linux_file *, struct poll_table_struct *);
 	long (*unlocked_ioctl)(struct linux_file *, unsigned int, unsigned long);
 	long (*compat_ioctl)(struct linux_file *, unsigned int, unsigned long);
@@ -443,5 +445,25 @@ compat_ptr_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 	}
 	return (file->f_op->unlocked_ioctl(file, cmd, arg));
 }
+
+struct kiocb {
+	struct file	*ki_filp;
+	loff_t		ki_pos;
+};
+
+void linuxkpi_init_sync_kiocb(struct kiocb *kiocb, struct file *file);
+#define	init_sync_kiocb(kiocb, file) \
+	linuxkpi_init_sync_kiocb(kiocb, file)
+
+#define	MAX_RW_COUNT	(INT_MAX & PAGE_MASK)
+
+ssize_t __linuxkpi_kernel_write(struct file *file, const void *buf,
+    size_t count, loff_t *pos);
+ssize_t linuxkpi_kernel_write(struct file *file, const void *buf,
+    size_t count, loff_t *pos);
+#define	__kernel_write(file, buf, count, pos) \
+	__linuxkpi_kernel_write(file, buf, count, pos)
+#define	kernel_write(file, buf, count, pos) \
+	linuxkpi_kernel_write(file, buf, count, pos)
 
 #endif /* _LINUXKPI_LINUX_FS_H_ */

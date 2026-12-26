@@ -11,6 +11,7 @@ SRCS=	linux_compat.c \
 	linux_firmware.c \
 	linux_folio.c \
 	linux_fpu.c \
+	linuxkpi_fs.c \
 	linux_hrtimer.c \
 	linux_idr.c \
 	linux_interrupt.c \
@@ -38,6 +39,7 @@ SRCS=	linux_compat.c \
 	linux_slab.c \
 	linux_tasklet.c \
 	linux_timesub.c \
+	linuxkpi_uio.c \
 	linux_usb.c \
 	linux_work.c \
 	linux_xarray.c
