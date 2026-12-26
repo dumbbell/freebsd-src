@@ -40,6 +40,7 @@
 #include <linux/fs.h>
 #include <linux/mm.h>
 #include <linux/shmem_fs.h>
+#include <linux/uio.h>
 
 struct page *
 linux_shmem_read_mapping_page_gfp(vm_object_t obj, int pindex, gfp_t gfp)
@@ -58,6 +59,26 @@ linux_shmem_read_mapping_page_gfp(vm_object_t obj, int pindex, gfp_t gfp)
 		return (ERR_PTR(-EINVAL));
 	return (page);
 }
+
+static struct folio *
+lkpi_shmem_get_folio(struct linux_file *file, loff_t pos)
+{
+	return (shmem_read_folio_gfp(file->f_shmem, OFF_TO_IDX(pos), 0));
+}
+
+static ssize_t
+lkpi_shmem_file_write_iter(struct kiocb *kiocb, struct iov_iter *iter)
+{
+	ssize_t ret;
+
+	ret = lkpi_generic_perform_write(kiocb, iter, lkpi_shmem_get_folio);
+
+	return (ret);
+}
+
+static struct file_operations shmem_fops = {
+	.write_iter = lkpi_shmem_file_write_iter,
+};
 
 struct linux_file *
 linux_shmem_file_setup(const char *name, loff_t size, unsigned long flags)
@@ -80,6 +101,8 @@ linux_shmem_file_setup(const char *name, loff_t size, unsigned long flags)
 
 	filp->f_count = 1;
 	filp->f_vnode = vp;
+	filp->f_mode = FMODE_READ | FMODE_WRITE;
+	filp->f_op = &shmem_fops;
 	filp->f_shmem = vm_pager_allocate(OBJT_SWAP, NULL, size,
 	    VM_PROT_READ | VM_PROT_WRITE, 0, curthread->td_ucred);
 	if (filp->f_shmem == NULL) {
