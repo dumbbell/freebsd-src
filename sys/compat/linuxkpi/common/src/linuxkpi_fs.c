@@ -24,6 +24,8 @@ __lkpi_kernel_write_iter(struct file *file, struct iov_iter *from, loff_t *pos)
 	struct kiocb kiocb;
 	ssize_t ret;
 
+	printf("%s: f_mode = %x & %x = %d\n", __func__, file->f_mode, FMODE_WRITE, (file->f_mode & FMODE_WRITE));
+	printf("%s: write_iter=%p write=%p\n", __func__, file->f_op->write_iter, file->f_op->write);
 	if (!(file->f_mode & FMODE_WRITE))
 		return (-EBADF);
 	if (!file->f_op->write_iter || file->f_op->write)
@@ -49,11 +51,13 @@ __linuxkpi_kernel_write(struct file *file, const void *buf, size_t count,
 	struct iov_iter iter;
 	ssize_t ret;
 
+	printf("%s: from=%p count=%zu pos=%lu\n", __func__, buf, count, pos ? *pos : 0);
 	source.iov_base = __DECONST(void *, buf);
 	source.iov_len = MIN(count, MAX_RW_COUNT);
 	iov_iter_kvec(&iter, ITER_SOURCE, &source, 1, source.iov_len);
 
 	ret = __lkpi_kernel_write_iter(file, &iter, pos);
+	printf("%s: ret=%zu\n", __func__, ret);
 
 	return (ret);
 }

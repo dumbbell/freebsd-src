@@ -71,6 +71,7 @@ iterate_kvec(struct folio *folio, size_t offset, size_t bytes, struct iov_iter *
 		size_t chunk = MIN(bytes, kvec->iov_len - skip);
 
 		if (chunk) {
+			printf("%s: folio=%p buf=%p + %zu offset=%lu chunk=%lu copied=%zu skip=%lu bytes=%zu\n", __func__, folio, kvec->iov_base, skip, offset, chunk, copied, skip, bytes);
 			memcpy_to_folio(folio, offset, (char *)kvec->iov_base + skip, chunk);
 
 			copied += chunk;
@@ -112,18 +113,22 @@ lkpi_generic_perform_write(struct kiocb *kiocb, struct iov_iter *iter,
 		bytes = iov_iter_count(iter);
 		offset = pos & (chunk - 1);
 		bytes = MIN(bytes, chunk - offset);
+		printf("%s: pos=%zu count=%lu bytes=%lu written=%lu\n", __func__, pos, iov_iter_count(iter), bytes, written);
 
 		folio = get_folio(file, pos);
 
 		offset = offset_in_folio(folio, pos);
+		printf("%s: pos=%zu folio=%p offset=%lu\n", __func__, pos, folio, offset);
 		if (bytes > folio_size(folio) - offset)
 			bytes = folio_size(folio) - offset;
 
 		if (iov_iter_is_ubuf(iter)) {
+			printf("%s: folio=%p pos=%lu offset=%lu, bytes=%zu\n", __func__, folio, pos, offset, bytes);
 			copied = iterate_ubuf(folio, offset, bytes, iter);
 			KASSERT(copied == bytes,
 			    ("%s: loop for partial writes not implemented", __func__));
 		} else if (iov_iter_is_kvec(iter)) {
+			printf("%s: folio=%p pos=%lu offset=%lu, bytes=%zu\n", __func__, folio, pos, offset, bytes);
 			copied = iterate_kvec(folio, offset, bytes, iter);
 			KASSERT(copied == bytes,
 			    ("%s: loop for partial writes not implemented", __func__));
