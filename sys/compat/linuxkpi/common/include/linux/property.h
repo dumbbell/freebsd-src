@@ -24,4 +24,12 @@ dev_fwnode(struct device *dev)
 	return (NULL);
 }
 
+static inline const struct software_node *
+software_node_find_by_name(const struct software_node *parent,
+   const char *name)
+{
+	pr_debug("%s: TODO\n", __func__);
+	return (NULL);
+}
+
 #endif /* _LINUXKPI_LINUX_PROPERTY_H_ */
