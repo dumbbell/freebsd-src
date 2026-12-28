@@ -64,4 +64,10 @@ union linuxkpi_acpi_object *
 acpi_evaluate_dsm(ACPI_HANDLE ObjHandle, const guid_t *guid,
     UINT64 rev, UINT64 func, union linuxkpi_acpi_object *arg);
 
+static inline const char *
+acpi_device_hid(struct acpi_device *device)
+{
+	return "device";
+}
+
 #endif /* _LINUXKPI_ACPI_ACPI_BUS_H_ */
