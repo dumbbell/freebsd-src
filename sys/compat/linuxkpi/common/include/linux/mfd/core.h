@@ -27,6 +27,7 @@ struct mfd_cell {
 	const char		*name;
 	void			*platform_data;
 	size_t			 pdata_size;
+	const struct software_node *swnode;
 	int			 num_resources;
 	const struct resource	*resources;
 };
