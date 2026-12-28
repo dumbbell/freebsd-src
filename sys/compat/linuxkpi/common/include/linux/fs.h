@@ -45,6 +45,7 @@
 #include <linux/kernel.h>
 #include <linux/mount.h>
 #include <linux/mutex.h>
+#include <linux/fcntl.h>
 
 struct module;
 struct kiocb;
