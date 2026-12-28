@@ -13,6 +13,7 @@ struct kvec {
 };
 
 enum iter_type {
+	ITER_UBUF,
 	ITER_KVEC,
 };
 
@@ -27,6 +28,7 @@ struct iov_iter {
 		struct {
 			union {
 				const struct kvec *kvec;
+				void *ubuf;
 			};
 			size_t count;
 		};
@@ -43,6 +45,12 @@ iov_iter_type(const struct iov_iter *iter)
 }
 
 static inline bool
+iov_iter_is_ubuf(const struct iov_iter *iter)
+{
+	return (iov_iter_type(iter) == ITER_UBUF);
+}
+
+static inline bool
 iov_iter_is_kvec(const struct iov_iter *iter)
 {
 	return (iov_iter_type(iter) == ITER_KVEC);
@@ -53,6 +61,11 @@ iov_iter_count(const struct iov_iter *iter)
 {
 	return (iter->count);
 }
+
+void linuxkpi_iov_iter_ubuf(struct iov_iter *i, unsigned int direction,
+    void *buf, size_t count);
+#define	iov_iter_ubuf(iter, direction, buf, count) \
+	linuxkpi_iov_iter_ubuf(iter, direction, buf, count)
 
 void linuxkpi_iov_iter_kvec(struct iov_iter *i, unsigned int direction,
     const struct kvec *kvec, unsigned long nr_segs, size_t count);

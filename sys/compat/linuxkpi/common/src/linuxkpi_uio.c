@@ -12,6 +12,20 @@
 #include <linux/uio.h>
 
 void
+linuxkpi_iov_iter_ubuf(struct iov_iter *iter, unsigned int direction,
+    void *buf, size_t count)
+{
+	memset(iter, 0, sizeof(*iter));
+
+	iter->iter_type = ITER_UBUF;
+	iter->data_source = direction;
+	iter->ubuf = buf;
+	iter->nr_segs = 1;
+	iter->iov_offset = 0;
+	iter->count = count;
+}
+
+void
 linuxkpi_iov_iter_kvec(struct iov_iter *iter, unsigned int direction,
     const struct kvec *kvec, unsigned long nr_segs, size_t count)
 {
@@ -23,6 +37,27 @@ linuxkpi_iov_iter_kvec(struct iov_iter *iter, unsigned int direction,
 	iter->nr_segs = nr_segs;
 	iter->iov_offset = 0;
 	iter->count = count;
+}
+
+static ssize_t
+iterate_ubuf(struct folio *folio, size_t offset, size_t bytes, struct iov_iter *iter)
+{
+	void *vaddr;
+	void *buf = iter->ubuf;
+	size_t skip = iter->iov_offset;
+	size_t remain, copied = 0;
+
+	vaddr = kmap_local_folio(folio, offset);
+	pagefault_disable();
+	remain = __copy_from_user_inatomic(vaddr, (char *)buf + skip, bytes);
+	pagefault_enable();
+	kunmap_local(vaddr);
+
+	copied = bytes - remain;
+	iter->iov_offset += copied;
+	iter->count -= copied;
+
+	return (copied);
 }
 
 static ssize_t
@@ -84,7 +119,11 @@ lkpi_generic_perform_write(struct kiocb *kiocb, struct iov_iter *iter,
 		if (bytes > folio_size(folio) - offset)
 			bytes = folio_size(folio) - offset;
 
-		if (iov_iter_is_kvec(iter)) {
+		if (iov_iter_is_ubuf(iter)) {
+			copied = iterate_ubuf(folio, offset, bytes, iter);
+			KASSERT(copied == bytes,
+			    ("%s: loop for partial writes not implemented", __func__));
+		} else if (iov_iter_is_kvec(iter)) {
 			copied = iterate_kvec(folio, offset, bytes, iter);
 			KASSERT(copied == bytes,
 			    ("%s: loop for partial writes not implemented", __func__));
